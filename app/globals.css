@@ -1,26 +1,187 @@
 @import "tailwindcss";
 
+/*
+  RT5 Varna design tokens.
+  Brand comes straight from the club logo: gold #DAA423 + graphite #1E1E1E,
+  with a rarely-used red-orange spark from the Round Table wheel.
+  Dark graphite is the signature theme; a light theme is provided via tokens.
+*/
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* dark (signature) */
+  --bg: oklch(0.16 0.006 70);
+  --surface: oklch(0.205 0.008 70);
+  --surface-2: oklch(0.245 0.01 70);
+  --ink: oklch(0.965 0.006 85);
+  --muted: oklch(0.75 0.012 80);
+  --faint: oklch(0.6 0.012 80);
+  --line: oklch(1 0 0 / 0.1);
+  --line-strong: oklch(1 0 0 / 0.18);
+  --gold: oklch(0.81 0.128 84);
+  --gold-deep: oklch(0.74 0.13 78);
+  --gold-ink: oklch(0.19 0.02 80);
+  --spark: oklch(0.66 0.19 33);
+  --shadow: 0 24px 60px -20px oklch(0 0 0 / 0.7);
+  color-scheme: dark;
+}
+
+/*
+  Section-scoped light surface. Wrap a <section data-surface="light"> and all
+  token-based children (text-ink, text-muted, bg-surface, text-gold-deep, ...)
+  flip to the light palette. Lets us alternate white / dark sections.
+*/
+[data-surface="light"] {
+  --bg: oklch(0.97 0.004 85);
+  --surface: oklch(1 0 0);
+  --surface-2: oklch(0.95 0.006 85);
+  --ink: oklch(0.2 0.008 70);
+  --muted: oklch(0.42 0.012 70);
+  --faint: oklch(0.52 0.012 70);
+  --line: oklch(0.25 0.02 70 / 0.12);
+  --line-strong: oklch(0.25 0.02 70 / 0.2);
+  --gold-deep: oklch(0.5 0.13 68);
+  color-scheme: light;
+  background: var(--bg);
+  color: var(--ink);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-gold: var(--gold);
+  --color-gold-deep: var(--gold-deep);
+  --color-gold-ink: var(--gold-ink);
+  --color-spark: var(--spark);
+
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-onest), var(--font-manrope), ui-sans-serif, sans-serif;
+  --font-hero: var(--font-oswald), var(--font-onest), ui-sans-serif, sans-serif;
+
+  --radius-card: 14px;
+  --radius-lg: 20px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* motion curves (emil-design-eng) */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+* {
+  border-color: var(--line);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--gold);
+  color: var(--gold-ink);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+  letter-spacing: -0.02em;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.hairline {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--line-strong),
+    transparent
+  );
+}
+
+/* kinetic marquee (single use, hero band) */
+@keyframes marquee-x {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.animate-marquee {
+  animation: marquee-x 26s linear infinite;
+}
+
+/* members carousel: starts only when the section is in view */
+.marquee-members {
+  animation: marquee-x 120s linear infinite;
+  animation-play-state: paused;
+}
+.marquee-members.is-running {
+  animation-play-state: running;
+}
+
+/* slow rotation for the round-table roundel */
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.animate-spin-slow {
+  animation: spin-slow 70s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-spin-slow,
+  .marquee-members {
+    animation: none;
+  }
+}
+
+/* art-directed duotone for hero photography (graphite shadows, gold light) */
+.duotone {
+  filter: grayscale(1) contrast(1.05) brightness(0.95);
+}
+.duotone-tint {
+  mix-blend-mode: color;
+  background: linear-gradient(
+    150deg,
+    oklch(0.81 0.128 84 / 0.55),
+    oklch(0.4 0.06 60 / 0.25) 55%,
+    oklch(0.16 0.006 70 / 0.6)
+  );
 }
