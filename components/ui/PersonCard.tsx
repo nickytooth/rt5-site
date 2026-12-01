@@ -1,6 +1,19 @@
+import Link from "next/link";
 import { Avatar } from "@/components/ui/Avatar";
-import type { Person } from "@/lib/content/data";
+import { hasProfile, type Person } from "@/lib/content/data";
+import { getUI } from "@/lib/content/ui";
 import { pick, type Locale } from "@/lib/i18n";
+
+/** "Investor · since 2014": whichever of the two the member has filled in. */
+export function personDetails(person: Person, locale: Locale): string {
+  const ui = getUI(locale);
+  return [
+    person.profession && pick(person.profession, locale),
+    person.joined && `${ui.members.since} ${person.joined}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
 
 export function PersonCard({
   person,
@@ -9,15 +22,21 @@ export function PersonCard({
   person: Person;
   locale: Locale;
 }) {
-  return (
-    <figure className="group">
+  const ui = getUI(locale);
+  const details = personDetails(person, locale);
+  const status = person.founding
+    ? [ui.members.founding, person.rip && ui.members.rip].filter(Boolean).join(" · ")
+    : null;
+
+  const card = (
+    <figure>
       <Avatar
         name={person.name}
         photo={person.photo}
         className="transition-transform duration-300 [transition-timing-function:var(--ease-out)] group-hover:-translate-y-1"
       />
       <figcaption className="mt-3.5">
-        <p className="text-base font-bold leading-tight tracking-tight text-ink">
+        <p className="break-words text-base font-bold leading-tight tracking-tight text-ink">
           {person.name}
         </p>
         {person.role && (
@@ -25,12 +44,32 @@ export function PersonCard({
             {pick(person.role, locale)}
           </p>
         )}
-        {person.tags && (
+        {person.nickname && (
+          <p className="mt-0.5 break-words text-sm italic text-muted">
+            {person.nickname}
+          </p>
+        )}
+        {details && (
+          <p className="mt-1 break-words text-xs font-medium text-faint">{details}</p>
+        )}
+        {status && (
           <p className="mt-1 text-[0.7rem] font-medium uppercase tracking-wide text-faint">
-            {person.tags.join(" · ")}
+            {status}
           </p>
         )}
       </figcaption>
     </figure>
+  );
+
+  if (!hasProfile(person)) return card;
+
+  return (
+    <Link
+      href={`/${locale}/members/${person.slug}/`}
+      aria-label={`${ui.members.viewProfile} — ${person.name}`}
+      className="group block"
+    >
+      {card}
+    </Link>
   );
 }
