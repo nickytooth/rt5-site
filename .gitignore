@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# source material dropped into the project root (originals, review notes)
+/*.docx
+/*.HEIC
+/Round table-*/
+/РТ БАЛОВЕ-*/

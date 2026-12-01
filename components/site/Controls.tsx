@@ -24,15 +24,15 @@ export function LocaleSwitcher({
   }
 
   return (
-    <div className="flex items-center gap-1 text-[0.8rem] font-semibold">
+    <div className="flex items-center gap-0.5 text-[0.8rem] font-semibold">
       {locales.map((l, i) => (
-        <span key={l} className="flex items-center gap-1">
+        <span key={l} className="flex items-center gap-0.5">
           {i > 0 && <span className={light ? "text-white/40" : "text-faint"}>/</span>}
           <Link
             href={pathFor(l)}
             aria-current={l === locale ? "true" : undefined}
             className={cn(
-              "rounded px-1 uppercase transition-colors [transition-timing-function:var(--ease-out)]",
+              "flex min-h-11 min-w-11 items-center justify-center rounded px-1.5 uppercase transition-colors [transition-timing-function:var(--ease-out)]",
               l === locale
                 ? light
                   ? "text-white"

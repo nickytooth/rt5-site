@@ -4,18 +4,33 @@ import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Reveal } from "@/components/ui/Reveal";
 import { getUI } from "@/lib/content/ui";
-import { events } from "@/lib/content/data";
+import { events, type ClubEvent } from "@/lib/content/data";
 import { isLocale, pick, type Locale } from "@/lib/i18n";
 
-function formatDate(date: string, locale: Locale): string {
-  if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-    return new Intl.DateTimeFormat(locale === "bg" ? "bg-BG" : "en-GB", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    }).format(new Date(date));
-  }
-  return date;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+function formatDate(event: ClubEvent, locale: Locale): string {
+  if (!ISO_DATE.test(event.date)) return event.date;
+  const format = new Intl.DateTimeFormat(locale === "bg" ? "bg-BG" : "en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+  const start = new Date(event.date);
+  return event.endDate
+    ? format.formatRange(start, new Date(event.endDate))
+    : format.format(start);
+}
+
+/**
+ * An event with an exact date stays "upcoming" until its last day has passed.
+ * The page is static, so "today" is the day of the last build: redeploying is
+ * what moves a finished event down to "past".
+ */
+function isUpcoming(event: ClubEvent, today: string): boolean {
+  if (!ISO_DATE.test(event.date)) return event.upcoming ?? false;
+  return (event.endDate ?? event.date) >= today;
 }
 
 export default async function EventsPage({
@@ -28,8 +43,13 @@ export default async function EventsPage({
   const l = locale as Locale;
   const ui = getUI(l);
 
-  const upcoming = events.filter((e) => e.upcoming);
-  const past = events.filter((e) => !e.upcoming);
+  // The club's local date, as YYYY-MM-DD ("sv" formats dates that way).
+  const today = new Date().toLocaleDateString("sv", { timeZone: "Europe/Sofia" });
+  const byDate = (a: ClubEvent, b: ClubEvent) => a.date.localeCompare(b.date);
+
+  // Soonest first for what is coming, most recent first for what has passed.
+  const upcoming = events.filter((e) => isUpcoming(e, today)).sort(byDate);
+  const past = events.filter((e) => !isUpcoming(e, today)).sort((a, b) => byDate(b, a));
 
   return (
     <>
@@ -66,7 +86,7 @@ function EventGrid({
   list,
   locale,
 }: {
-  list: typeof events;
+  list: ClubEvent[];
   locale: Locale;
 }) {
   return (
@@ -75,7 +95,7 @@ function EventGrid({
         <Reveal key={e.title.en + i} delay={(i % 2) * 0.06}>
           <div className="flex h-full flex-col rounded-[var(--radius-lg)] border border-line bg-surface p-6">
             <span className="text-sm font-semibold text-gold-deep">
-              {formatDate(e.date, locale)}
+              {formatDate(e, locale)}
             </span>
             <h3 className="mt-2 text-lg font-bold leading-tight tracking-tight">
               {pick(e.title, locale)}

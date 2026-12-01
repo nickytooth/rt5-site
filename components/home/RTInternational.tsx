@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
+import { ArrowLink } from "@/components/ui/ArrowLink";
 import { getUI } from "@/lib/content/ui";
 import type { Locale } from "@/lib/i18n";
 
@@ -14,18 +15,35 @@ export function RTInternational({ locale }: { locale: Locale }) {
       style={{ background: "var(--surface)" }}
     >
       <Container>
-        <div className="grid items-center gap-12 lg:grid-cols-[1.08fr_0.92fr] lg:gap-16">
-          <Reveal>
-            <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-lg)] bg-surface-2 shadow-[0_24px_60px_-28px_oklch(0.2_0.02_70_/_0.35)]">
-              <Image
-                src="/rti/fellowship.jpg"
-                alt={ui.rti.imageAlt}
-                fill
-                sizes="(max-width: 1023px) calc(100vw - 40px), 610px"
-                className="object-cover object-[54%_center]"
-              />
-            </div>
-          </Reveal>
+        <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-start lg:gap-16">
+          <div className="lg:-mt-6">
+            <Reveal>
+              <div className="relative aspect-[4/5] overflow-hidden rounded-[var(--radius-lg)] bg-surface-2 shadow-[0_24px_60px_-28px_oklch(0.2_0.02_70_/_0.35)]">
+                <Image
+                  src="/rti/fellowship.jpg"
+                  alt={ui.rti.imageAlt}
+                  fill
+                  sizes="(max-width: 1023px) calc(100vw - 40px), 500px"
+                  className="object-cover object-[58%_28%]"
+                />
+              </div>
+            </Reveal>
+
+            <Reveal delay={0.08}>
+              <div className="mt-8 grid grid-cols-3 gap-3 border-t border-line pt-8 sm:gap-6">
+                {ui.rti.facts.map((fact) => (
+                  <div key={fact.label} className="min-w-0">
+                    <span className="block truncate font-display text-xl font-extrabold tracking-tight text-ink sm:text-2xl md:text-3xl">
+                      {fact.value}
+                    </span>
+                    <span className="mt-1 block text-[0.7rem] font-medium uppercase tracking-wide text-faint sm:text-xs">
+                      {fact.label}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </Reveal>
+          </div>
 
           <div>
             <Reveal>
@@ -36,49 +54,36 @@ export function RTInternational({ locale }: { locale: Locale }) {
                   aria-hidden="true"
                   width={44}
                   height={44}
-                  className="h-11 w-11"
+                  className="h-9 w-9 shrink-0 sm:h-11 sm:w-11"
                 />
-                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-deep">
+                <p className="text-xs font-semibold uppercase tracking-[0.1em] text-gold-deep sm:tracking-[0.22em]">
                   {ui.rti.kicker}
                 </p>
               </div>
             </Reveal>
 
             <Reveal delay={0.05}>
-              <h2 className="mt-5 font-display text-3xl font-extrabold leading-[1.05] tracking-tight text-ink sm:text-4xl md:text-5xl">
+              <h2 className="mt-5 max-w-xl font-display text-3xl font-extrabold leading-[1.05] tracking-tight text-ink sm:text-4xl md:text-5xl">
                 {ui.rti.title}
               </h2>
             </Reveal>
 
             <Reveal delay={0.1}>
-              <div className="mt-6 max-w-xl space-y-4 text-lg leading-relaxed text-muted">
-                <p>{ui.rti.body}</p>
-                <p>{ui.rti.detail}</p>
+              <div className="mt-6 max-w-xl space-y-4">
+                <p className="text-lg leading-relaxed text-muted">{ui.rti.body}</p>
+                <p className="text-base leading-relaxed text-muted">{ui.rti.detail}</p>
+                <p className="text-base leading-relaxed text-muted">{ui.rti.practice}</p>
               </div>
             </Reveal>
 
-            <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-7 border-t border-line-strong pt-8 sm:grid-cols-2">
-              {ui.rti.facts.map((fact, i) => (
-                <Reveal
-                  key={fact.label}
-                  delay={0.12 + i * 0.05}
-                  className={i === 2 ? "sm:col-span-2" : undefined}
-                >
-                  <dl>
-                    <dt className="text-sm font-semibold text-muted">{fact.label}</dt>
-                    <dd
-                      className={
-                        i === 2
-                          ? "mt-2 font-display text-xl font-extrabold tracking-tight text-ink sm:text-2xl"
-                          : "mt-2 font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl"
-                      }
-                    >
-                      {fact.value}
-                    </dd>
-                  </dl>
-                </Reveal>
-              ))}
-            </div>
+            <Reveal delay={0.15}>
+              <div className="mt-8 max-w-xl">
+                <p className="text-base leading-relaxed text-muted">{ui.rti.closing}</p>
+                <ArrowLink href={`/${locale}/about/`} className="mt-4">
+                  {ui.rti.closingLink}
+                </ArrowLink>
+              </div>
+            </Reveal>
           </div>
         </div>
       </Container>

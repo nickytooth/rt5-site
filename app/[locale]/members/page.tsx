@@ -18,33 +18,42 @@ export default async function MembersPage({
   const ui = getUI(l);
 
   const groups = [
-    { key: "founders", title: ui.members.founders, people: foundingMembers, cols: "sm:grid-cols-3" },
-    { key: "board", title: ui.members.board, people: board, cols: "sm:grid-cols-3" },
-    { key: "active", title: ui.members.active, people: members, cols: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4" },
-    { key: "old", title: ui.members.old, people: oldTablers, cols: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5" },
+    { key: "founders", title: ui.members.founders, people: foundingMembers },
+    { key: "board", title: ui.members.board, people: board },
+    { key: "active", title: ui.members.active, people: members },
+    { key: "old", title: ui.members.old, people: oldTablers },
   ];
 
   return (
     <>
       <PageHeader title={ui.members.title} lead={ui.members.lead} />
-      <Container className="py-16 sm:py-20">
-        <div className="flex flex-col gap-16">
-          {groups.map((g) => (
-            <div key={g.key}>
-              <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-                {g.title}
-              </h2>
-              <div className={`mt-8 grid gap-x-6 gap-y-9 ${g.cols}`}>
-                {g.people.map((person, i) => (
-                  <Reveal key={person.name} delay={(i % 5) * 0.05}>
-                    <PersonCard person={person} locale={l} />
-                  </Reveal>
-                ))}
+      <section
+        data-surface="light"
+        className="border-t border-line py-16 sm:py-20"
+        style={{ background: "var(--surface)" }}
+      >
+        <Container>
+          <div className="flex flex-col gap-14 sm:gap-20">
+            {groups.map((g, gi) => (
+              <div
+                key={g.key}
+                className={gi > 0 ? "border-t border-line pt-10 sm:pt-12" : undefined}
+              >
+                <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+                  {g.title}
+                </h2>
+                <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-9 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                  {g.people.map((person, i) => (
+                    <Reveal key={person.slug} delay={(i % 5) * 0.05}>
+                      <PersonCard person={person} locale={l} />
+                    </Reveal>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
-      </Container>
+            ))}
+          </div>
+        </Container>
+      </section>
     </>
   );
 }

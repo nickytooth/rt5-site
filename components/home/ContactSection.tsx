@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { PaperPlaneRight, CheckCircle } from "@phosphor-icons/react";
+import { useId, useState } from "react";
+import { CaretDown, CheckCircle, PaperPlaneRight } from "@phosphor-icons/react";
 import { Container } from "@/components/ui/Container";
 import { getUI } from "@/lib/content/ui";
 import { FORMSPREE_ENDPOINT, contact } from "@/lib/content/data";
@@ -58,7 +58,7 @@ export function ContactSection({ locale }: { locale: Locale }) {
   return (
     <section
       id="contact"
-      className="scroll-mt-24 border-t border-line bg-bg py-20 sm:py-28"
+      className="scroll-mt-[88px] border-t border-line bg-bg py-20 sm:py-28"
     >
       <Container>
         <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
@@ -88,24 +88,69 @@ export function ContactSection({ locale }: { locale: Locale }) {
             ) : (
               <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
                 <Field label={ui.contact.name} error={errors.name}>
-                  <input name="name" type="text" autoComplete="name" className={fieldBase} />
+                  {(id, errorId) => (
+                    <input
+                      id={id}
+                      name="name"
+                      type="text"
+                      autoComplete="name"
+                      aria-invalid={!!errors.name}
+                      aria-describedby={errorId}
+                      className={fieldBase}
+                    />
+                  )}
                 </Field>
                 <Field label={ui.contact.email} error={errors.email}>
-                  <input name="email" type="email" autoComplete="email" className={fieldBase} />
+                  {(id, errorId) => (
+                    <input
+                      id={id}
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      aria-invalid={!!errors.email}
+                      aria-describedby={errorId}
+                      className={fieldBase}
+                    />
+                  )}
                 </Field>
                 <Field label={ui.contact.interest}>
-                  <select name="interest" className={cn(fieldBase, "appearance-none")}>
-                    <option value="membership">{ui.contact.interestOptions.join}</option>
-                    <option value="partnership">{ui.contact.interestOptions.collab}</option>
-                    <option value="other">{ui.contact.interestOptions.other}</option>
-                  </select>
+                  {(id) => (
+                    <div className="relative">
+                      <select
+                        id={id}
+                        name="interest"
+                        className={cn(fieldBase, "appearance-none pr-10")}
+                      >
+                        <option value="membership">{ui.contact.interestOptions.join}</option>
+                        <option value="partnership">{ui.contact.interestOptions.collab}</option>
+                        <option value="other">{ui.contact.interestOptions.other}</option>
+                      </select>
+                      <CaretDown
+                        size={16}
+                        weight="bold"
+                        aria-hidden
+                        className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-faint"
+                      />
+                    </div>
+                  )}
                 </Field>
                 <Field label={ui.contact.message} error={errors.message}>
-                  <textarea name="message" rows={4} className={cn(fieldBase, "resize-none")} />
+                  {(id, errorId) => (
+                    <textarea
+                      id={id}
+                      name="message"
+                      rows={4}
+                      aria-invalid={!!errors.message}
+                      aria-describedby={errorId}
+                      className={cn(fieldBase, "resize-none")}
+                    />
+                  )}
                 </Field>
 
                 {status === "error" && (
-                  <p className="text-sm font-medium text-spark">{ui.contact.error}</p>
+                  <p role="alert" className="text-sm font-medium text-spark">
+                    {ui.contact.error}
+                  </p>
                 )}
 
                 <button
@@ -131,6 +176,10 @@ export function ContactSection({ locale }: { locale: Locale }) {
   );
 }
 
+/**
+ * A labelled form field. The control is passed as a render function so it can
+ * take the generated `id` and, when there is an error, the id of its message.
+ */
 function Field({
   label,
   error,
@@ -138,13 +187,19 @@ function Field({
 }: {
   label: string;
   error?: string;
-  children: React.ReactNode;
+  children: (id: string, errorId?: string) => React.ReactNode;
 }) {
+  const id = useId();
+  const errorId = `${id}-error`;
   return (
-    <label className="flex flex-col gap-2">
+    <label htmlFor={id} className="flex flex-col gap-2">
       <span className="text-sm font-semibold text-ink">{label}</span>
-      {children}
-      {error && <span className="text-sm font-medium text-spark">{error}</span>}
+      {children(id, error ? errorId : undefined)}
+      {error && (
+        <span id={errorId} role="alert" className="text-sm font-medium text-spark">
+          {error}
+        </span>
+      )}
     </label>
   );
 }

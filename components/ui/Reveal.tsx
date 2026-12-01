@@ -6,17 +6,21 @@ import { motion, useReducedMotion, type Variants } from "motion/react";
  * Scroll-reveal wrapper (emil-design-eng: enter with ease-out, start from a
  * visible-ish state, honor reduced motion). Content is visible by default and
  * only animates as an enhancement.
+ *
+ * Renders a <div>; pass `as="li"` when the wrapper sits directly inside a list.
  */
 export function Reveal({
   children,
   className,
   delay = 0,
   y = 20,
+  as = "div",
 }: {
   children: React.ReactNode;
   className?: string;
   delay?: number;
   y?: number;
+  as?: "div" | "li";
 }) {
   const reduce = useReducedMotion();
 
@@ -33,8 +37,10 @@ export function Reveal({
     },
   };
 
+  const Tag = as === "li" ? motion.li : motion.div;
+
   return (
-    <motion.div
+    <Tag
       className={className}
       variants={variants}
       initial="hidden"
@@ -42,6 +48,6 @@ export function Reveal({
       viewport={{ once: true, amount: 0.25 }}
     >
       {children}
-    </motion.div>
+    </Tag>
   );
 }
